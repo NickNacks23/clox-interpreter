@@ -1,5 +1,7 @@
 #include "vm.h"
 
+#include "memory.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -499,11 +501,13 @@ static uint8_t identifierConstant(Token* name) {
     return 0;
   }
 
+  push(OBJ_VAL(identifier));
   uint8_t newIndex = (uint8_t)vm.globalValues.count;
   writeValueArray(&vm.globalValues, UNDEFINED_VAL);
 
   tableSet(&vm.globalNames, OBJ_VAL(identifier),
            NUMBER_VAL((double)newIndex));
+  pop();
 
   return newIndex;
 }
@@ -1199,3 +1203,11 @@ ObjFunction* compile(const char* source) {
   return parser.hadError ? NULL : function;
 }
 
+void markCompilerRoots() {
+    Compiler* compiler = current;
+
+    while (compiler != NULL) {
+        markObject((Obj*)compiler->function);
+        compiler = compiler->enclosing;
+    }
+}

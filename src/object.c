@@ -24,7 +24,8 @@
 static Obj* allocateObject(size_t size, ObjType type) {
   Obj* object = (Obj*)reallocate(NULL, 0, size);
   object->type = type;
-  object->next = vm.objects;
+object->isMarked = false;
+object->next = vm.objects;
   vm.objects = object;
   return object;
 }
@@ -80,7 +81,9 @@ static ObjString* makeString(bool ownsChars, const char* chars,
   string->chars = chars;
   string->hash = hash;
 
-tableSet(&vm.strings, OBJ_VAL(string), NIL_VAL);
+  push(OBJ_VAL(string));
+  tableSet(&vm.strings, OBJ_VAL(string), NIL_VAL);
+  pop();
   return string;
 }
 

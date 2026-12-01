@@ -1,0 +1,18 @@
+fun makeClosure() {
+  var message = "still" + " here";
+  fun getMessage() { return message; }
+  return getMessage;
+}
+fun makeCycle() {
+  fun f() { return f; }
+  return f;
+}
+var saved = makeClosure();
+var text = "kept" + " alive";
+for (var i = 0; i < 50; i = i + 1) {
+  var garbage = "temporary" + " string";
+  var cycle = makeCycle();
+  if (i == 0) print cycle() == cycle;
+}
+print text;
+print saved();

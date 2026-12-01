@@ -20,6 +20,7 @@ typedef struct {
   CallFrame frames[FRAMES_MAX];
   int frameCount;
 
+  Value pendingPush; // Root while the dynamic stack grows.
   int stackCapacity;
   int stackCount;
   Value* stack;
@@ -28,7 +29,13 @@ typedef struct {
   ValueArray globalValues;
   Table strings;
   ObjUpvalue* openUpvalues;
+  size_t bytesAllocated;
+  size_t nextGC;
   Obj* objects;
+
+int grayCount;
+int grayCapacity;
+Obj** grayStack;
 } VM;
 
 typedef enum {

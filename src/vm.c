@@ -68,11 +68,18 @@ static void defineNative(const char* name, NativeFn function, int arity) {
   tableSet(&vm.globalNames, vm.stack[vm.stackCount - 2],
            NUMBER_VAL((double)vm.globalValues.count));
 
-  writeValueArray(&vm.globalValues, pop());
+  writeValueArray(&vm.globalValues, vm.stack[vm.stackCount - 1]);
+  pop();
   pop();
 }
 
 void initVM() {
+  vm.bytesAllocated = 0;
+  vm.nextGC = 1024 * 1024;
+  vm.pendingPush = NIL_VAL;
+    vm.grayCount = 0;
+    vm.grayCapacity = 0;
+    vm.grayStack = NULL;
   vm.frameCount = 0;
   vm.objects = NULL;
   initTable(&vm.globalNames);
@@ -107,7 +114,9 @@ void push(Value value) {
   if (vm.stackCapacity < vm.stackCount + 1) {
     int oldCapacity = vm.stackCapacity;
     int newCapacity = GROW_CAPACITY(oldCapacity);
+    vm.pendingPush = value;
     Value* newStack = ALLOCATE(Value, newCapacity);
+    vm.pendingPush = NIL_VAL;
     if (vm.stackCount > 0) {
       memcpy(newStack, vm.stack, sizeof(Value) * vm.stackCount);
     }
@@ -260,8 +269,8 @@ static bool isFalsey(Value value) {
 }
 
 static void concatenate() {
-  ObjString* b = AS_STRING(pop());
-  ObjString* a = AS_STRING(pop());
+  ObjString* b = AS_STRING(peek(0));
+  ObjString* a = AS_STRING(peek(1));
 
   int length = a->length + b->length;
   char* chars = ALLOCATE(char, length + 1);
@@ -270,6 +279,8 @@ static void concatenate() {
   chars[length] = '\0';
 
   ObjString* result = takeString(chars, length);
+  pop();
+  pop();
   push(OBJ_VAL(result));
 }
 

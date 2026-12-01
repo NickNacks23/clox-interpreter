@@ -2,11 +2,12 @@
 #ifndef clox_object_h
 #define clox_object_h
 
+#include <stdlib.h>
 #include "common.h"
 #include "chunk.h"
 #include "value.h"
 
-#define OBJ_TYPE(value) (AS_OBJ(value)->type)
+#define OBJ_TYPE(value) (objType(AS_OBJ(value)))
 
 #define IS_NATIVE(value) isObjType(value, OBJ_NATIVE)
 #define AS_NATIVE(value) (((ObjNative*)AS_OBJ(value))->function)
@@ -29,10 +30,37 @@ typedef enum {
 } ObjType;
 
 struct Obj {
-    ObjType type;
-    bool isMarked;
-    struct Obj* next;
+    uint64_t header;
 };
+
+// Pack the object type, mark bit, and low 48 pointer bits into one word.
+#define OBJ_NEXT_MASK UINT64_C(0x0000FFFFFFFFFFFF)
+#define OBJ_MARK_MASK (UINT64_C(1) << 48)
+
+static inline ObjType objType(const Obj* object) {
+    return (ObjType)(object->header >> 56);
+}
+
+static inline bool objIsMarked(const Obj* object) {
+    return (object->header & OBJ_MARK_MASK) != 0;
+}
+
+static inline Obj* objNext(const Obj* object) {
+    return (Obj*)(uintptr_t)(object->header & OBJ_NEXT_MASK);
+}
+
+static inline void setObjMarked(Obj* object, bool marked) {
+    object->header = (object->header & ~OBJ_MARK_MASK) |
+                     (marked ? OBJ_MARK_MASK : UINT64_C(0));
+}
+
+static inline void setObjNext(Obj* object, Obj* next) {
+    uint64_t address = (uint64_t)(uintptr_t)next;
+    // Reject unsupported addresses instead of silently truncating them.
+    if ((address & ~OBJ_NEXT_MASK) != 0) abort();
+    object->header = (object->header & ~OBJ_NEXT_MASK) | address;
+}
+
 
 
 
@@ -93,7 +121,7 @@ ObjString* copyString(const char* chars, int length);
 void printObject(Value value);
 
 static inline bool isObjType(Value value, ObjType type) {
-  return IS_OBJ(value) && AS_OBJ(value)->type == type;
+  return IS_OBJ(value) && objType(AS_OBJ(value)) == type;
 }
 
 #endif

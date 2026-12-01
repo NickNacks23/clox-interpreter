@@ -150,7 +150,7 @@ void markTable(Table* table) {
 void tableRemoveWhite(Table* table) {
   for (int i = 0; i < table->capacity; i++) {
     Entry* entry = &table->entries[i];
-    if (IS_OBJ(entry->key) && !AS_OBJ(entry->key)->isMarked) {
+    if (IS_OBJ(entry->key) && !objIsMarked(AS_OBJ(entry->key))) {
       tableDelete(table, entry->key);
     }
   }

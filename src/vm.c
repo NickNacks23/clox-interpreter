@@ -31,7 +31,7 @@ static void resetStack() {
 // Return the bytecode function regardless of whether the current call uses
 // a bare ObjFunction or an ObjClosure.
 static inline ObjFunction* frameFunction(const CallFrame* frame) {
-  if (frame->callable->type == OBJ_FUNCTION) {
+  if (objType(frame->callable) == OBJ_FUNCTION) {
     return (ObjFunction*)frame->callable;
   }
   return ((ObjClosure*)frame->callable)->function;

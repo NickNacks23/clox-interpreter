@@ -34,9 +34,9 @@ void* reallocate(void* pointer, size_t oldSize, size_t newSize) {
 
 void markObject(Obj* object) {
     if (object == NULL) return;
-    if (object->isMarked) return;
+    if (objIsMarked(object)) return;
 
-    object->isMarked = true;
+    setObjMarked(object, true);
 
     if (vm.grayCapacity < vm.grayCount + 1) {
         vm.grayCapacity = GROW_CAPACITY(vm.grayCapacity);
@@ -61,7 +61,7 @@ static void markArray(ValueArray* array) {
 }
 
 static void blackenObject(Obj* object) {
-    switch (object->type) {
+    switch (objType(object)) {
         case OBJ_CLOSURE: {
             ObjClosure* closure = (ObjClosure*)object;
             markObject((Obj*)closure->function);
@@ -90,7 +90,7 @@ static void blackenObject(Obj* object) {
 }
 
 static void freeObject(Obj* object) {
-  switch (object->type) {
+  switch (objType(object)) {
     case OBJ_CLOSURE: {
       ObjClosure* closure = (ObjClosure*)object;
       FREE_ARRAY(ObjUpvalue*, closure->upvalues, closure->upvalueCount);
@@ -161,14 +161,14 @@ static void sweep() {
     Obj* previous = NULL;
     Obj* object = vm.objects;
     while (object != NULL) {
-        if (object->isMarked) {
-            object->isMarked = false;
+        if (objIsMarked(object)) {
+            setObjMarked(object, false);
             previous = object;
-            object = object->next;
+            object = objNext(object);
         } else {
             Obj* unreached = object;
-            object = object->next;
-            if (previous != NULL) previous->next = object;
+            object = objNext(object);
+            if (previous != NULL) setObjNext(previous, object);
             else vm.objects = object;
             freeObject(unreached);
         }
@@ -195,7 +195,7 @@ void freeObjects() {
   Obj* object = vm.objects;
 
   while (object != NULL) {
-    Obj* next = object->next;
+    Obj* next = objNext(object);
     freeObject(object);
     object = next;
   }

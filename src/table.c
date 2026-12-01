@@ -5,6 +5,7 @@
 #include "object.h"
 #include "table.h"
 #include "value.h"
+#include "vm.h"
 
 #define TABLE_MAX_LOAD 0.75
 
@@ -150,7 +151,8 @@ void markTable(Table* table) {
 void tableRemoveWhite(Table* table) {
   for (int i = 0; i < table->capacity; i++) {
     Entry* entry = &table->entries[i];
-    if (IS_OBJ(entry->key) && !objIsMarked(AS_OBJ(entry->key))) {
+    if (IS_OBJ(entry->key) &&
+        objIsMarked(AS_OBJ(entry->key)) != vm.markColor) {
       tableDelete(table, entry->key);
     }
   }

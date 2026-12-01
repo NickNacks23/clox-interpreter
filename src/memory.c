@@ -34,9 +34,9 @@ void* reallocate(void* pointer, size_t oldSize, size_t newSize) {
 
 void markObject(Obj* object) {
     if (object == NULL) return;
-    if (objIsMarked(object)) return;
+    if (objIsMarked(object) == vm.markColor) return;
 
-    setObjMarked(object, true);
+    setObjMarked(object, vm.markColor);
 
     if (vm.grayCapacity < vm.grayCount + 1) {
         vm.grayCapacity = GROW_CAPACITY(vm.grayCapacity);
@@ -161,8 +161,7 @@ static void sweep() {
     Obj* previous = NULL;
     Obj* object = vm.objects;
     while (object != NULL) {
-        if (objIsMarked(object)) {
-            setObjMarked(object, false);
+        if (objIsMarked(object) == vm.markColor) {
             previous = object;
             object = objNext(object);
         } else {
@@ -176,6 +175,8 @@ static void sweep() {
 }
 
 void collectGarbage() {
+    // Flip the interpretation of every object mark without rewriting it.
+    vm.markColor = !vm.markColor;
 #ifdef DEBUG_LOG_GC
     size_t before = vm.bytesAllocated;
     fprintf(stderr, "-- gc begin\n");

@@ -1,0 +1,14 @@
+fun make(value) {
+  fun read() { return value; }
+  return read;
+}
+var keep = make("permanent" + " value");
+var latest = nil;
+for (var i = 0; i < 200; i = i + 1) {
+  latest = "fresh" + " string";
+  var discard = make("temporary" + " value");
+  if (discard() != "temporary value") print "FAIL";
+  if (keep() != "permanent value") print "FAIL";
+}
+print keep();
+print latest;

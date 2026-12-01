@@ -24,6 +24,8 @@
 static Obj* allocateObject(size_t size, ObjType type) {
   Obj* object = (Obj*)reallocate(NULL, 0, size);
   object->header = (uint64_t)type << 56;
+  // Allocations inherit the current color and become white on the next flip.
+  setObjMarked(object, vm.markColor);
   setObjNext(object, vm.objects);
   vm.objects = object;
   return object;

@@ -32,6 +32,7 @@ typedef struct {
   size_t bytesAllocated;
   size_t nextGC;
   Obj* objects;
+  bool markColor; // Color of the most recent collection.
 
 int grayCount;
 int grayCapacity;

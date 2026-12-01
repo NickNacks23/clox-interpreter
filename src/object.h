@@ -31,6 +31,7 @@ typedef enum {
 
 struct Obj {
     uint64_t header;
+    size_t refCount; // Recomputed at each garbage collection.
 };
 
 // Pack the object type, mark bit, and low 48 pointer bits into one word.

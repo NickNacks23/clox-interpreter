@@ -1,0 +1,20 @@
+fun makeReader(value) {
+  fun read() { return value; }
+  return read;
+}
+
+fun makeCycle() {
+  fun self() { return self; }
+  return self;
+}
+
+var keep = makeReader("retained" + " closure");
+for (var i = 0; i < 100; i = i + 1) {
+  var unused = makeReader("discarded" + " closure");
+  var cyclic = makeCycle();
+  if (i == 0) print cyclic() == cyclic;
+}
+// Force additional allocations after the final temporary objects die.
+var last = "collector" + " works";
+print keep();
+print last;
